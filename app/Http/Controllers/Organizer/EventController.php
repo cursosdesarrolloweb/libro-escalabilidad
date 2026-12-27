@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Services\PopularEvents;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class EventController extends Controller
@@ -35,9 +36,27 @@ class EventController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'city' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
+            'version' => ['required', 'integer'],
         ]);
 
-        $event->update($data);
+        $saved = DB::transaction(function () use ($event, $data) {
+            $event = Event::lockForUpdate()->findOrFail($event->id);
+
+            if ($event->version !== (int) $data['version']) {
+                return false;
+            }
+
+            $data['version'] = $event->version + 1;
+
+            return $event->update($data);
+        });
+
+        if (! $saved) {
+            return back()->withInput()->withErrors([
+                'version' => 'Alguien ha cambiado este evento.',
+            ]);
+        }
+
         $popular->forget();
 
         return back()->with('status', 'Los cambios se han guardado.');

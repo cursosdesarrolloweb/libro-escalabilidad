@@ -21,7 +21,7 @@ class Event extends Model
         'starts_at',
         'price',
         'capacity',
-        'seats_available',
+        'seats_available', 'version',
     ];
 
     protected function casts(): array
