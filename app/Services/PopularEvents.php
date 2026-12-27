@@ -12,8 +12,8 @@ class PopularEvents
     /** @return list<array<string, mixed>> */
     public function all(): array
     {
-        return Cache::remember(self::KEY, 3600,
-            fn () => $this->query());
+        return Cache::flexible(self::KEY, [600, 3600],
+            fn () => $this->query(), lock: ['seconds' => 30]);
     }
 
     public function forget(): void
