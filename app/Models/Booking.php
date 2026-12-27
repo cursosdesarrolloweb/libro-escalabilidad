@@ -16,7 +16,7 @@ class Booking extends Model
     /** @use HasFactory<BookingFactory> */
     use HasFactory, MassPrunable;
 
-    protected $fillable = ['event_id', 'user_id', 'status', 'notes'];
+    protected $fillable = ['event_id', 'user_id', 'status', 'notes', 'reminded_at'];
 
     protected function casts(): array
     {

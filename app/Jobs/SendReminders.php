@@ -22,9 +22,12 @@ class SendReminders implements ShouldQueue
     {
         $this->event->bookings()
             ->where('status', BookingStatus::Confirmed)
+            ->whereNull('reminded_at')
             ->eachById(function (Booking $booking) {
                 Mail::to($booking->user)
                     ->send(new EventReminder($booking));
+
+                $booking->update(['reminded_at' => now()]);
             });
     }
 }
