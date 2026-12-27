@@ -50,7 +50,7 @@ services:
   # Los workers. Se inician a partir del capítulo 6 con el comando «docker compose up -d --scale worker=4 worker»
   worker:
     image: libro-escalabilidad
-    command: php artisan queue:work --tries=3
+    command: php artisan queue:work --queue=default,low --tries=3
     profiles: [workers]
     restart: unless-stopped
     volumes: [".:/var/www/html"]

@@ -12,6 +12,11 @@ class Newsletter extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public function __construct()
+    {
+        $this->onQueue('low');
+    }
+
     public function envelope(): Envelope
     {
         return new Envelope(subject: 'Los eventos de este mes');
