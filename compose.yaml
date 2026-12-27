@@ -51,6 +51,7 @@ services:
   worker:
     image: libro-escalabilidad
     command: php artisan queue:work --queue=default,low --tries=3
+    stop_grace_period: 35s
     profiles: [workers]
     restart: unless-stopped
     volumes: [".:/var/www/html"]

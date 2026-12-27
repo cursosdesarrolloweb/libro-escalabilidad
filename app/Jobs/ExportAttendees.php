@@ -14,6 +14,8 @@ class ExportAttendees implements ShouldQueue
 {
     use Queueable;
 
+    public int $timeout = 30;
+
     public function __construct(public Event $event) {}
 
     public function handle(): void
