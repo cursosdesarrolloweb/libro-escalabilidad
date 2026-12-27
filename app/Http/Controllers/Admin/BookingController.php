@@ -43,7 +43,7 @@ class BookingController extends Controller
         $text = $request->string('q')->trim()->toString();
 
         $bookings = Booking::with(['event', 'user'])
-            ->where('notes', 'like', '%'.$text.'%')
+            ->whereFullText('notes', $text)
             ->latest('id')
             ->paginate(20)
             ->withQueryString();
