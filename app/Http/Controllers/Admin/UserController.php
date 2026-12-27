@@ -13,7 +13,7 @@ class UserController extends Controller
     {
         $text = $request->string('q')->trim()->toString();
 
-        $users = User::where('email', 'like', '%'.$text.'%')
+        $users = User::where('email', 'like', $text.'%')
             ->limit(20)
             ->get();
 
