@@ -25,7 +25,7 @@ class BookingController extends Controller
         return view('admin.bookings.history', [
             'bookings' => Booking::with(['event', 'user'])
                 ->latest('id')
-                ->paginate(50),
+                ->cursorPaginate(50),
         ]);
     }
 
