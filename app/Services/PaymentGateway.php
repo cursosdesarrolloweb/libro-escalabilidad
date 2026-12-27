@@ -14,6 +14,8 @@ class PaymentGateway
             ->withHeaders([
                 'Idempotency-Key' => $payment->idempotency_key,
             ])
+            ->connectTimeout(3)
+            ->timeout(10)
             ->post('/charges', ['amount' => $payment->amount])
             ->throw()
             ->json('id');
