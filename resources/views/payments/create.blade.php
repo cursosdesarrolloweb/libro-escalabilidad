@@ -7,8 +7,9 @@
     @if ($payment?->status === App\Enums\PaymentStatus::Completed)
         <p>Has pagado esta reserva.</p>
     @elseif ($payment?->status === App\Enums\PaymentStatus::Pending)
-        <p>Estamos comprobando tu pago. No pagues otra vez. Vuelve
-            a cargar la página en unos segundos.</p>
+        <p>Estamos comprobando tu pago. Tu plaza está reservada.
+            No pagues otra vez: te enviaremos un correo cuando esté
+            confirmado. También puedes volver a esta página.</p>
     @else
         @if ($payment)
             <p>El banco ha rechazado el pago. Puedes intentarlo otra vez.</p>
