@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Organizer;
 use App\Http\Controllers\Controller;
 use App\Jobs\ExportAttendees;
 use App\Models\Event;
+use App\Services\PopularEvents;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,8 +28,9 @@ class EventController extends Controller
         return view('organizer.events.edit', ['event' => $event]);
     }
 
-    public function update(Request $request, Event $event): RedirectResponse
-    {
+    public function update(
+        Request $request, Event $event, PopularEvents $popular,
+    ): RedirectResponse {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'city' => ['required', 'string', 'max:255'],
@@ -36,6 +38,7 @@ class EventController extends Controller
         ]);
 
         $event->update($data);
+        $popular->forget();
 
         return back()->with('status', 'Los cambios se han guardado.');
     }

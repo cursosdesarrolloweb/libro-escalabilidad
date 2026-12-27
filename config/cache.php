@@ -1,7 +1,5 @@
 <?php
 
-use Carbon\CarbonImmutable;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 return [
@@ -134,8 +132,8 @@ return [
     */
 
     'serializable_classes' => [
-        CarbonImmutable::class,
-        Collection::class,
+        Carbon\CarbonImmutable::class,
+        Illuminate\Support\Collection::class,
         stdClass::class,
     ],
 
