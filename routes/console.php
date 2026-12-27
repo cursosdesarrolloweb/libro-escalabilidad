@@ -58,3 +58,8 @@ Artisan::command('payments:finish', function (
 
 Schedule::command('payments:finish')
     ->everyFiveMinutes()->withoutOverlapping(60);
+
+Schedule::command('queue:monitor default --max=100')
+    ->everyMinute();
+Schedule::command('queue:monitor low --max=5000')
+    ->everyMinute();
