@@ -29,6 +29,11 @@ class PopularEvents
         Cache::forget(self::KEY);
     }
 
+    public function refresh(): void
+    {
+        Cache::put(self::KEY, $this->query(), 3600);
+    }
+
     /** @return list<array<string, mixed>> */
     private function query(): array
     {

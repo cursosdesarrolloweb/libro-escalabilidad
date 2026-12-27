@@ -10,6 +10,7 @@ use App\Models\Booking;
 use App\Models\Event;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\PopularEvents;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schedule;
@@ -39,3 +40,6 @@ Artisan::command('payments:check {count=200}', function (int $count) {
 })->purpose('Comprueba el importe de los primeros pagos');
 
 Schedule::command('model:prune')->dailyAt('04:00');
+
+Schedule::call(fn (PopularEvents $popular) => $popular->refresh())
+    ->everyTenMinutes();
