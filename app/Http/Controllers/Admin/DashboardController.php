@@ -6,6 +6,7 @@ use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Payment;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -20,7 +21,8 @@ class DashboardController extends Controller
             'revenue' => Payment::where('status', PaymentStatus::Completed)
                 ->where('created_at', '>=', $from)
                 ->sum('amount'),
-            'cities' => $this->revenueByCity(),
+            'cities' => Cache::remember('payments.by_city', 3600,
+                fn () => $this->revenueByCity()),
         ]);
     }
 
