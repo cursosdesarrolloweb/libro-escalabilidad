@@ -12,18 +12,27 @@ class MoveBookingAction
     public function __invoke(Booking $booking, Event $newEvent): void
     {
         DB::transaction(function () use ($booking, $newEvent) {
-            $updated = Event::whereKey($newEvent->id)
-                ->where('seats_available', '>', 0)
-                ->decrement('seats_available');
+            $booking = Booking::lockForUpdate()->findOrFail($booking->id);
 
-            if ($updated === 0) {
-                throw new EventSoldOutException($newEvent);
+            if ($booking->event_id === $newEvent->id) {
+                return;
             }
 
-            Event::whereKey($booking->event_id)
-                ->increment('seats_available');
+            $events = Event::lockForUpdate()
+                ->whereKey([$booking->event_id, $newEvent->id])
+                ->orderBy('id')
+                ->get()
+                ->keyBy('id');
+            $old = $events[$booking->event_id];
+            $new = $events[$newEvent->id];
 
-            $booking->update(['event_id' => $newEvent->id]);
-        });
+            if ($new->seats_available < 1) {
+                throw new EventSoldOutException($new);
+            }
+
+            $new->decrement('seats_available');
+            $old->increment('seats_available');
+            $booking->update(['event_id' => $new->id]);
+        }, attempts: 3);
     }
 }
