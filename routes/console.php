@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('newsletter:send {count=100}', function (int $count) {
     User::limit($count)->get()
@@ -36,3 +37,5 @@ Artisan::command('payments:check {count=200}', function (int $count) {
         ->get()
         ->each(fn (Payment $payment) => CheckPayment::dispatch($payment));
 })->purpose('Comprueba el importe de los primeros pagos');
+
+Schedule::command('model:prune')->dailyAt('04:00');
