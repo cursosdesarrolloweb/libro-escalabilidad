@@ -13,6 +13,14 @@ class BookingConfirmation extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public int $tries = 5;
+
+    /** @return list<int> */
+    public function backoff(): array
+    {
+        return [60, 300, 900, 1800];
+    }
+
     public function __construct(public Booking $booking) {}
 
     public function envelope(): Envelope
