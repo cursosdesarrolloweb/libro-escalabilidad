@@ -8,6 +8,7 @@ use App\Exceptions\EventSoldOutException;
 use App\Exceptions\PendingLimitException;
 use App\Models\Booking;
 use App\Models\Event;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -30,7 +31,16 @@ class BookingController extends Controller
     ): RedirectResponse {
         try {
             $createBooking($request->user(), $event);
-        } catch (EventSoldOutException|PendingLimitException $exception) {
+        } catch (
+            EventSoldOutException|UniqueConstraintViolationException
+        ) {
+            $exists = $event->bookings()->whereBelongsTo($request->user())
+                ->exists();
+
+            return back()->withErrors($exists
+                ? 'Ya tienes una reserva para este evento.'
+                : 'Ya no quedan plazas en este evento.');
+        } catch (PendingLimitException $exception) {
             return back()->withErrors($exception->getMessage());
         }
 
