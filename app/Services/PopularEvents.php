@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Event;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 
 class PopularEvents
@@ -12,8 +13,15 @@ class PopularEvents
     /** @return list<array<string, mixed>> */
     public function all(): array
     {
-        return Cache::flexible(self::KEY, [600, 3600],
-            fn () => $this->query(), lock: ['seconds' => 30]);
+        $lock = Cache::lock(self::KEY.':lock', 10);
+
+        try {
+            return Cache::get(self::KEY) ?? $lock->block(3, fn () =>
+                Cache::remember(self::KEY, 3600,
+                    fn () => $this->query()));
+        } catch (LockTimeoutException) {
+            return Cache::get(self::KEY, []);
+        }
     }
 
     public function forget(): void
