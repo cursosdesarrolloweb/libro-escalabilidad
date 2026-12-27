@@ -5,18 +5,26 @@ namespace App\Jobs;
 use App\Mail\AttendeesReady;
 use App\Models\Booking;
 use App\Models\Event;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
-class ExportAttendees implements ShouldQueue
+class ExportAttendees implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
     public int $timeout = 30;
 
+    public int $uniqueFor = 3600;
+
     public function __construct(public Event $event) {}
+
+    public function uniqueId(): string
+    {
+        return (string) $this->event->id;
+    }
 
     public function handle(): void
     {
