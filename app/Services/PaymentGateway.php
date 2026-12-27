@@ -11,6 +11,9 @@ class PaymentGateway
     {
         return Http::baseUrl(config('services.payments.url'))
             ->withToken(config('services.payments.token'))
+            ->withHeaders([
+                'Idempotency-Key' => $payment->idempotency_key,
+            ])
             ->post('/charges', ['amount' => $payment->amount])
             ->throw()
             ->json('id');

@@ -25,7 +25,11 @@ class PaymentController extends Controller
     ): RedirectResponse {
         abort_unless($booking->user_id === $request->user()->id, 403);
 
-        $payBooking($booking);
+        $data = $request->validate([
+            'idempotency_key' => ['required', 'uuid'],
+        ]);
+
+        $payBooking($booking, $data['idempotency_key']);
 
         return redirect()->route('payments.create', $booking);
     }

@@ -15,6 +15,8 @@
         @endif
         <form method="post" action="{{ route('payments.store', $booking) }}">
             @csrf
+            <input type="hidden" name="idempotency_key"
+                value="{{ Str::uuid() }}">
             <button>Pagar</button>
         </form>
     @endif

@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\ChargePaymentAction;
 use App\Enums\BookingStatus;
 use App\Enums\PaymentStatus;
 use App\Jobs\AddToGuestList;
@@ -43,3 +44,17 @@ Schedule::command('model:prune')->dailyAt('04:00');
 
 Schedule::call(fn (PopularEvents $popular) => $popular->refresh())
     ->everyTenMinutes();
+
+Artisan::command('payments:finish', function (
+    ChargePaymentAction $chargePayment,
+) {
+    Payment::where('status', PaymentStatus::Pending)
+        ->whereNotNull('idempotency_key')
+        ->whereBetween('created_at', [
+            now()->subHours(20), now()->subMinutes(5),
+        ])
+        ->eachById(fn ($payment) => $chargePayment($payment));
+})->purpose('Termina los pagos que se han quedado pendientes');
+
+Schedule::command('payments:finish')
+    ->everyFiveMinutes()->withoutOverlapping(60);
