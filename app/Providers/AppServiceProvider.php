@@ -13,5 +13,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('viewAdmin', fn (User $user) => in_array(
             $user->email, ['usuario1@example.com'],
         ));
+
+        Gate::define('viewPulse', fn (User $user) =>
+            $user->can('viewAdmin'));
     }
 }
