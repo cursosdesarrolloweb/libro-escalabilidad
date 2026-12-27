@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\CreateBookingAction;
 use App\Actions\MoveBookingAction;
 use App\Exceptions\EventSoldOutException;
+use App\Exceptions\PendingLimitException;
 use App\Models\Booking;
 use App\Models\Event;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +30,7 @@ class BookingController extends Controller
     ): RedirectResponse {
         try {
             $createBooking($request->user(), $event);
-        } catch (EventSoldOutException $exception) {
+        } catch (EventSoldOutException|PendingLimitException $exception) {
             return back()->withErrors($exception->getMessage());
         }
 
