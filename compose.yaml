@@ -1,0 +1,68 @@
+# Los programas que necesita la web de reservas. El código está en esta carpeta y no se copia en ninguna imagen.
+name: libro-escalabilidad
+
+services:
+  app:
+    build: docker/php
+    image: libro-escalabilidad
+    volumes: [".:/var/www/html"]
+    cpus: 2
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  nginx:
+    image: nginx:1.30-alpine
+    volumes:
+      - .:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: ["${APP_PORT:-8000}:80"]
+    depends_on: [app]
+
+  mysql:
+    image: mysql:8.4
+    command: --innodb-buffer-pool-size=512M --local-infile=1 --skip-log-bin
+    environment:
+      MYSQL_DATABASE: events
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: secret
+    volumes:
+      - mysql:/var/lib/mysql
+      - ./docker/mysql/testing.sql:/docker-entrypoint-initdb.d/testing.sql:ro
+    cpus: 2
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ularavel", "-psecret"]
+      interval: 2s
+      retries: 60
+
+  redis:
+    image: redis:8.6-alpine
+
+  # Los servicios de otras empresas: el de pagos y el de la previsión del tiempo. Son de prueba y no cobran nada.
+  services:
+    image: libro-escalabilidad
+    command: php -S 0.0.0.0:8080 docker/services/server.php
+    environment: { PHP_CLI_SERVER_WORKERS: 40 }
+    volumes: [".:/var/www/html"]
+    depends_on: [app]
+
+  # Los workers. Se inician a partir del capítulo 6 con el comando «docker compose up -d --scale worker=4 worker»
+  worker:
+    image: libro-escalabilidad
+    command: php artisan queue:work --tries=3
+    profiles: [workers]
+    restart: unless-stopped
+    volumes: [".:/var/www/html"]
+    depends_on: [app]
+
+  # Solo se inicia con el comando «docker compose run»
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [tools]
+    volumes: ["./k6:/k6:ro"]
+    working_dir: /k6
+    depends_on: [nginx]
+
+volumes:
+  mysql:

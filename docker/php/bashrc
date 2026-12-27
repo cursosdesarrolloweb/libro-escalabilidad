@@ -1,0 +1,6 @@
+# «docker compose exec app bash» entra como el usuario app, para que los archivos nuevos no sean de root.
+if [ "$(id -u)" -eq 0 ]; then
+    exec setpriv --reuid=app --regid=app --init-groups env HOME=/home/app USER=app bash
+fi
+
+PS1='eventos$ '
