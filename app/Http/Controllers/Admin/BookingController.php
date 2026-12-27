@@ -31,7 +31,8 @@ class BookingController extends Controller
 
     public function yesterday(): View
     {
-        $total = Booking::whereDate('created_at', today()->subDay())
+        $total = Booking::where('created_at', '>=', today()->subDay())
+            ->where('created_at', '<', today())
             ->count();
 
         return view('admin.bookings.yesterday', ['total' => $total]);
