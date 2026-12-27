@@ -3,15 +3,38 @@
 namespace App\Jobs;
 
 use App\Models\Booking;
+use DateTimeInterface;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Support\Facades\Storage;
 
 class AddToGuestList implements ShouldQueue
 {
     use Queueable;
 
+    public int $timeout = 30;
+
+    public int $maxExceptions = 3;
+
     public function __construct(public Booking $booking) {}
+
+    public function retryUntil(): DateTimeInterface
+    {
+        return now()->addMinutes(30);
+    }
+
+    /** @return list<object> */
+    public function middleware(): array
+    {
+        $eventId = (string) $this->booking->event_id;
+
+        return [
+            (new WithoutOverlapping($eventId))
+                ->releaseAfter(5)
+                ->expireAfter(60),
+        ];
+    }
 
     public function handle(): void
     {
