@@ -17,10 +17,10 @@ class GenerateTicket implements ShouldQueue
 
     public function handle(): void
     {
-        $ticket = Ticket::create([
-            'booking_id' => $this->booking->id,
-            'code' => Str::random(10),
-        ]);
+        $ticket = Ticket::createOrFirst(
+            ['booking_id' => $this->booking->id],
+            ['code' => Str::random(10)],
+        );
 
         Storage::put(
             "tickets/{$this->booking->id}.html",
